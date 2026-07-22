@@ -1,0 +1,53 @@
+---
+title: Installation
+description: How to install and run CRAWL4AI_MCP
+---
+
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Callout } from 'fumadocs-ui/components/callout';
+
+# Installation
+
+The simplest and recommended way to use this tool is via `uvx`, which automatically fetches and runs the latest published version from PyPI without polluting your global environment.
+
+<Steps>
+
+<Step>
+### Install Prerequisites
+
+Ensure you have the following installed on your system:
+
+- [uv](https://github.com/astral-sh/uv) (The blazing fast Python package manager)
+- **Python 3.13+** (Highly recommended, especially for Windows users)
+</Step>
+
+<Step>
+### Run the Server
+
+You can run the server directly without installing it globally using `uvx`:
+
+```bash
+uvx crawl4ai-mcp-llm
+```
+
+<Callout type="info">
+**Windows users:** If you have multiple Python versions, force the use of 3.13 to avoid async loop issues: 
+`uvx --python 3.13 crawl4ai-mcp-llm`
+</Callout>
+</Step>
+
+<Step>
+### Install Playwright Browsers
+
+For the "Magic Mode" and JavaScript rendering features to work properly, you must install the Chromium browser binaries for Playwright. Run the following command in your terminal:
+
+```bash
+playwright install chromium
+```
+
+<Callout type="success">
+**All set!** Once installed, your server is ready to perform advanced, bot-bypassing web crawling.
+</Callout>
+</Step>
+
+</Steps>
