@@ -1,6 +1,6 @@
 ---
 title: Installation
-description: How to install and run CRAWL4AI_MCP
+description: How to install and run Crawl4AI MCP with uvx and Playwright
 ---
 
 import { Step, Steps } from 'fumadocs-ui/components/steps';
@@ -8,45 +8,68 @@ import { Callout } from 'fumadocs-ui/components/callout';
 
 # Installation
 
-The simplest and recommended way to use this tool is via `uvx`, which automatically fetches and runs the latest published version from PyPI without polluting your global environment.
+The simplest and recommended way to run Crawl4AI MCP is via `uvx`. Adding `@latest` ensures `uvx` checks PyPI on startup and runs the newest published release instead of reusing an older cached version.
 
 <Steps>
 
 <Step>
 ### Install Prerequisites
 
-Ensure you have the following installed on your system:
+Ensure you have the following installed:
 
-- [uv](https://github.com/astral-sh/uv) (The blazing fast Python package manager)
-- **Python 3.13+** (Highly recommended, especially for Windows users)
+- [uv](https://github.com/astral-sh/uv) (fast Python package & runner tool)
+- **Python 3.12 or 3.13** (`crawl4ai` does not support Python 3.14 yet; `--python 3.13` is recommended, especially on Windows)
 </Step>
 
 <Step>
-### Run the Server
+### Install Playwright Chromium (Once)
 
-You can run the server directly without installing it globally using `uvx`:
+Crawl4AI uses Playwright to render dynamic pages and SPAs. Install Chromium once using the same `uvx` environment:
 
 ```bash
-uvx crawl4ai-mcp-llm
+uvx --python 3.13 --from crawl4ai-mcp-llm@latest playwright install chromium
+```
+
+If you are running from a local git clone instead:
+
+```bash
+uv sync
+uv run playwright install chromium
+```
+</Step>
+
+<Step>
+### Verify the MCP Server
+
+You can test the server locally with `uvx` or the official MCP Inspector:
+
+```bash
+# Run directly over stdio
+uvx --python 3.13 crawl4ai-mcp-llm@latest
+
+# Inspect tools, resources, and MCP App metadata interactively
+npx -y @modelcontextprotocol/inspector uvx --python 3.13 crawl4ai-mcp-llm@latest
 ```
 
 <Callout type="info">
-**Windows users:** If you have multiple Python versions, force the use of 3.13 to avoid async loop issues: 
-`uvx --python 3.13 crawl4ai-mcp-llm`
+**No Node.js required for end users:** All interactive MCP App HTML bundles (`crawl-card.html`, `explorer.html`, `file-viewer.html`) are pre-compiled and packaged directly inside the Python wheel.
 </Callout>
 </Step>
 
 <Step>
-### Install Playwright Browsers
+### Optional: Install the Antigravity Plugin
 
-For the "Magic Mode" and JavaScript rendering features to work properly, you must install the Chromium browser binaries for Playwright. Run the following command in your terminal:
+If you use **Google Antigravity**, you can install the pre-configured plugin bundle from the repository (includes `plugin.json`, `mcp_config.json`, logo, and all MCP App entrypoints):
 
 ```bash
-playwright install chromium
+git clone https://github.com/laurentvv/crawl4ai-mcp-llm
+cd crawl4ai-mcp-llm
+agy plugin validate ./plugin --strict
+agy plugin install ./plugin
 ```
 
 <Callout type="success">
-**All set!** Once installed, your server is ready to perform advanced, bot-bypassing web crawling.
+**All set!** Next, connect the server to your AI assistant in [Configuration](./configuration).
 </Callout>
 </Step>
 

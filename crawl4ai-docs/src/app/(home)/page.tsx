@@ -120,7 +120,7 @@ export default function HomePage() {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
           </span>
-          STATUS: READY // MCP INTEGRATION ACTIVE
+          STATUS: v0.3.0 READY // MCP APPS + PLUGIN ACTIVE
         </div>
         
         {/* Headline */}
@@ -130,8 +130,8 @@ export default function HomePage() {
         </h1>
         
         <p className="text-lg text-neutral-400 max-w-2xl mb-10 leading-relaxed">
-          The ultimate Model Context Protocol (MCP) server for Crawl4AI. <br className="hidden md:block"/>
-          Transform any website into LLM-optimized Markdown with structured links, enabling continuous and autonomous AI navigation.
+          The Model Context Protocol (MCP) server for Crawl4AI — now with interactive MCP Apps. <br className="hidden md:block"/>
+          Crawl pages with glob URL filters, stream clean Markdown resources, and explore results natively inside Antigravity.
         </p>
         
         {/* Actions */}
@@ -261,12 +261,27 @@ export default function HomePage() {
             <div className="text-green-400 mb-6 group-hover:scale-110 transition-transform origin-left">
               <NetworkIcon />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Autonomous Navigation</h3>
+            <h3 className="text-xl font-bold text-white mb-2">Interactive MCP Apps &amp; URL Glob Filtering</h3>
             <p className="text-neutral-400 text-sm leading-relaxed">
-              Every crawl surfaces both internal and external links found on the page. This allows Claude or Cline to autonomously click through documentation, follow paginations, and navigate deeply without human intervention.
+              Ships pre-bundled inline crawl cards, the Crawl4AI Explorer side panel (paginated results, full-text search, per-page TOC), a custom <code>.crawl.md</code> file viewer, and glob <code>include_patterns</code> / <code>exclude_patterns</code> — with zero Node.js required.
             </p>
           </SpotlightCard>
 
+        </div>
+
+        {/* Visual MCP Apps Showcase */}
+        <div className="mt-10 rounded-xl border border-white/[0.08] bg-[#0A0A0A] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+          <div className="flex items-center justify-between mb-3 px-2">
+            <span className="text-xs font-mono text-orange-400">MCP APPS PREVIEW // ANTIGRAVITY</span>
+            <Link href="/docs/mcp-apps" className="text-xs font-mono text-neutral-400 hover:text-white transition-colors">
+              Explore MCP Apps →
+            </Link>
+          </div>
+          <img
+            src="/images/mcp-apps-preview.png"
+            alt="Crawl4AI MCP Apps in Antigravity: Inline Crawl Card and Crawl4AI Explorer side panel"
+            className="w-full rounded-lg border border-white/[0.06]"
+          />
         </div>
       </section>
 
@@ -276,21 +291,23 @@ export default function HomePage() {
           <div>
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Zero Configuration.</h2>
             <p className="text-neutral-400 mb-6 leading-relaxed">
-              Run the server directly using `uvx` without installing any complex dependencies. Just add it to your Claude Desktop configuration and you're ready to go.
+              Run the server directly using <code>uvx</code> with no Node.js or global Python install. Works with Claude Desktop, Claude Code, Cline, and Google Antigravity.
             </p>
             <Link href="/docs/installation" className="text-orange-500 font-semibold hover:text-orange-400 flex items-center gap-2">
               Read the Setup Guide <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </Link>
           </div>
           <div className="bg-[#0A0A0A] p-6 rounded-xl border border-white/[0.08] font-mono text-sm">
-            <div className="text-neutral-500 mb-2">// claude_desktop_config.json</div>
+            <div className="text-neutral-500 mb-2">// mcp_config.json / claude_desktop_config.json</div>
             <pre className="text-neutral-300 overflow-x-auto">
 {`{
   "mcpServers": {
-    "crawl4ai": {
+    "crawl": {
       "command": "uvx",
       "args": [
-        "crawl4ai-mcp-llm"
+        "--python",
+        "3.13",
+        "crawl4ai-mcp-llm@latest"
       ]
     }
   }

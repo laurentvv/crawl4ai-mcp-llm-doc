@@ -1,52 +1,76 @@
 ---
 title: Configuration
-description: Connect CRAWL4AI_MCP to your AI Assistant
+description: Connect Crawl4AI MCP to Claude Desktop, Claude Code, Cline, and Google Antigravity
 ---
 
 import { Callout } from 'fumadocs-ui/components/callout';
 
 # Configuration
 
-To use CRAWL4AI_MCP, you must configure your AI assistant (e.g., Claude Desktop, Cline, Cursor) to recognize and connect to the MCP server.
+Connect Crawl4AI MCP to any MCP-compatible client. Non-UI clients automatically read plain-text tool outputs, while Antigravity App mounts the interactive `ui://` MCP Apps.
 
-## Claude Desktop / Cline
+## Claude Desktop / Cline / Antigravity (`mcp_config.json`)
 
-Add the following JSON snippet to your AI Assistant's MCP configuration file (e.g., `cline_mcp_settings.json` or `claude_desktop_config.json`):
-
-```json
-{
-  "mcpServers": {
-    "crawl4ai": {
-      "command": "uvx",
-      "args": [
-        "crawl4ai-mcp-llm"
-      ]
-    }
-  }
-}
-```
-
-<Callout type="warn">
-**Windows Users:** It is highly recommended to explicitly specify `--python 3.13` as an argument to avoid standard library execution policy errors.
-</Callout>
-
-### Windows Configuration
+Add the following server block to your MCP configuration file (`claude_desktop_config.json`, `cline_mcp_settings.json`, or `~/.gemini/config/mcp_config.json`):
 
 ```json
 {
   "mcpServers": {
-    "crawl4ai": {
+    "crawl": {
       "command": "uvx",
       "args": [
         "--python",
         "3.13",
-        "crawl4ai-mcp-llm"
-      ]
+        "crawl4ai-mcp-llm@latest"
+      ],
+      "disabled": false,
+      "autoApprove": [],
+      "timeout": 600
     }
   }
 }
 ```
 
-<Callout type="success">
-**Done!** Save the configuration file and restart your AI assistant. It will now have full access to autonomous web crawling capabilities via the `crawl` tool.
+<Callout type="info">
+**Progress & timeouts:** `crawl` sends an MCP progress notification after each crawled page. Clients that reset their timeout on progress can use a shorter timeout; otherwise keep a generous timeout (e.g. `600` seconds).
 </Callout>
+
+## Claude Code
+
+```bash
+claude mcp add crawl -s user -- uvx --python 3.13 crawl4ai-mcp-llm@latest
+```
+
+## Google Antigravity Plugin
+
+Install the repository's `plugin/` folder directly so Antigravity registers the server, logo, suggested prompts, and MCP App entrypoints as a single toggleable unit:
+
+```bash
+agy plugin validate ./plugin --strict
+agy plugin install ./plugin
+```
+
+## Environment Variables
+
+Set any of these in the `env` section of your MCP configuration:
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `CRAWL4AI_RESULTS_DIR` | Directory where Markdown crawl results are written | `~/.crawl4ai_mcp_llm/results` |
+| `CRAWL4AI_MCP_ALLOW_JS` | Allow `js_code` and JavaScript `wait_for_selector` conditions (`js:...`) | `false` |
+| `CRAWL4AI_MCP_ALLOW_PRIVATE_NETWORKS` | Allow crawling `localhost` and private/link-local addresses | `false` |
+| `CRAWL4AI_MCP_CRAWL_TIMEOUT` | Maximum duration of one crawl in seconds (partial pages are kept) | `300` |
+| `CRAWL4AI_MCP_MAX_CONCURRENT_CRAWLS` | Maximum number of crawls running simultaneously | `2` |
+| `CRAWL4AI_MCP_SESSION_TTL` | Idle timeout in seconds before closing a browser `session_id` | `1800` |
+| `CRAWL4AI_MCP_VERBOSE` | Enable detailed Crawl4AI progress logs on stderr | `false` |
+| `CRAWL4AI_MCP_LOG_LEVEL` | Server log level (`DEBUG`, `INFO`, `WARNING`, ...) | `INFO` |
+| `CRAWL4AI_MCP_UI_DIR` | Optional directory overriding packaged MCP App HTML bundles for live local UI iteration | packaged assets |
+
+## Security Model
+
+Because the AI decides which URLs to crawl and external pages may contain indirect prompt-injection attempts, Crawl4AI MCP enforces strict defaults:
+
+- **URL & SSRF protection**: accepts only `http`/`https` URLs (rejects `file://`, `raw:`, `data:`, `javascript:`) and blocks loopback, RFC1918, and link-local hosts unless `CRAWL4AI_MCP_ALLOW_PRIVATE_NETWORKS=true`.
+- **No custom JavaScript by default**: both `js_code` and `js:` wait conditions are rejected unless `CRAWL4AI_MCP_ALLOW_JS=true`.
+- **Safe file storage**: `output_file` is sanitized, forced to `.md`, constrained inside `CRAWL4AI_RESULTS_DIR`, and never overwrites existing files without `overwrite=true`.
+- **Prompt-injection isolation**: extracted page text is wrapped in `<untrusted-web-content>` delimiters, and MCP App UIs escape all raw HTML before rendering Markdown.

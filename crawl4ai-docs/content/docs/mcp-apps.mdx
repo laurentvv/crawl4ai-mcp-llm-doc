@@ -1,0 +1,45 @@
+---
+title: MCP Apps (Antigravity)
+description: Interactive inline cards, Crawl4AI Explorer side panel, and custom file viewer
+---
+
+import { Callout } from 'fumadocs-ui/components/callout';
+
+# Interactive MCP Apps
+
+Crawl4AI MCP implements the open **MCP Apps** specification (`io.modelcontextprotocol/ui`, SEP-1865) and **Google Antigravity** UI extensions (`com.google.antigravity/ui`).
+
+Every tool still returns full plain-text `content` alongside `structuredContent`, so non-UI MCP clients (Claude Desktop, Claude Code, Cline, Antigravity CLI) work identically with zero degradation.
+
+![Crawl4AI MCP Apps in Antigravity: Inline Crawl Card and Crawl4AI Explorer side panel](/images/mcp-apps-preview.png)
+
+## Three Surfaces Out of the Box
+
+### 1. Inline Crawl Cards (`crawl` & `crawl_page`)
+- **Resource**: `ui://crawl4ai/crawl-card.html` (`text/html;profile=mcp-app`)
+- Replaces collapsed tool step cards directly in the conversation stream (auto-resized up to 800 px).
+- Displays crawl status (`Completed`, `Partial`, `No usable pages`, `Page fetched`), duration, page/error KPIs, **Rendered / Raw Markdown**, filterable internal/external **Links** (with one-click **Crawl** follow-ups), and **Skipped** pages.
+- Quick actions: **Copy Markdown**, **Attach to next message** (`updateModelContext`), **Open `.md` file** in the side panel (`com.google.antigravity/toggle-aux-pane`), and **Load full Markdown** on demand when previews are truncated.
+
+### 2. Crawl4AI Explorer (`open_crawl_explorer`)
+- **Resource**: `ui://crawl4ai/explorer.html`
+- **Entrypoints**: `aux_pane` (side panel beside the conversation) and `global` (full-page view from **Plugins** in the left sidebar).
+- **Saved Results Browser**: paginated at 200 items per page (keeping trajectory payloads well under the 1 MiB host cap even with thousands of saved files), with both **Name / URL** filtering (`app_list_results`) and **Full-text search** (`app_search_results`).
+- **Per-Page TOC**: multi-page crawls are parsed into navigable page sections so you can inspect, copy, re-crawl, or **Attach this page** alone to save LLM context tokens.
+- **New Crawl Launcher**: run single-page (`crawl_page`) or multi-page (`crawl`) crawls with CSS selectors, wait conditions, Magic Mode, and `include_patterns` / `exclude_patterns`.
+- **Sessions Manager**: view active browser `session_id`s and close them in one click.
+
+### 3. Custom File Viewer (`view_crawl_file`)
+- **Resource**: `ui://crawl4ai/file-viewer.html`
+- **Entrypoint**: `file` for `.crawlmd` and `.crawl.md` files (hidden from the model).
+- Reads opaque `antigravity-file://` URIs directly from the host, parses multi-page exports into a filterable table of contents with depth/timestamp metadata, and includes a **Re-crawl this URL** button for live snapshots.
+
+## App-Only Helpers & Security
+
+- `app_list_results`, `app_read_result`, and `app_search_results` declare `visibility: ["app"]` and are strictly read-only.
+- All single-file HTML bundles are compiled with Vite + `vite-plugin-singlefile` + `@modelcontextprotocol/ext-apps` under default-deny CSP (no external CDN requests).
+- Untrusted crawled Markdown is HTML-escaped before rendering, with only `http(s)` links permitted (intercepted via `app.openLink()`) and verified by a Vitest XSS test suite (`ui/src/shared.test.ts`).
+
+<Callout type="info">
+**Local UI development:** Set `CRAWL4AI_MCP_UI_DIR=/path/to/src/crawl4ai_mcp_llm/ui_assets` and run `cd ui && npm run build` to reload UI changes simply by reopening a view — no Python reinstall required.
+</Callout>

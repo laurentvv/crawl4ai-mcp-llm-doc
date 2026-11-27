@@ -1,62 +1,81 @@
 ---
 title: API Reference
-description: Complete reference for the `crawl` tool parameters.
+description: Complete reference for Crawl4AI MCP tools, parameters, and resources (v0.3.0)
 ---
 
-# API Reference (MCP Tool)
+# API Reference
 
-The CRAWL4AI_MCP server exposes a single, powerful tool to your AI assistant: `crawl`.
+Crawl4AI MCP exposes tools for crawling, session management, and interactive MCP Apps, plus MCP resources for saved Markdown files and UI bundles.
 
-Here is the complete list of parameters that your AI can use when calling this tool.
+## Tools Overview
 
-## Core Parameters
+| Tool | Visibility | Surface / Role |
+|------|------------|----------------|
+| `crawl` | Model + App | Deep-crawl a site, save Markdown, emit progress notifications; renders inline Crawl Card |
+| `crawl_page` | Model + App | Fast single-page fetch without following links or writing to disk; renders inline Crawl Card |
+| `close_session` | Model + App | Close an active browser session opened with `session_id` |
+| `open_crawl_explorer` | Model + App | Open Crawl4AI Explorer (`aux_pane` side panel & `global` full page); all params optional (`{}`) |
+| `view_crawl_file` | Host (`file`) | Custom Antigravity file viewer for `.crawlmd` and `.crawl.md` exports |
+| `app_list_results` | App only | Paginated saved results (`query`, `offset`, `limit`) + active sessions |
+| `app_read_result` | App only | Load full Markdown of a saved result on demand (bypasses 1 MiB trajectory cap) |
+| `app_search_results` | App only | Case-insensitive full-text search across saved Markdown results |
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| **`url`** | `string` | *(Required)* | The fully qualified URL to crawl. |
-| **`max_depth`** | `integer` | `2` | Maximum crawling depth. Defines how many links deep the crawler should go. |
-| **`include_external`** | `boolean` | `false` | Whether to include external links in the crawl. |
-| **`return_content`** | `boolean` | `true` | If true, returns the extracted content directly in the MCP response text. |
+## MCP Resources
 
-## Advanced & Stealth
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| **`magic`** | `boolean` | `false` | Enable magic mode to bypass anti-bots (e.g., Cloudflare) and simulate a real browser. |
-| **`wait_for_selector`**| `string`| `null` | CSS selector to wait for before extracting content. Crucial for SPA and React/Vue apps. |
-| **`delay_before_return_html`** | `number` | `null` | Delay in seconds to wait before extracting HTML (useful for heavy JS pages with slow animations). |
-
-## Targeted Extraction & JS
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| **`css_selector`** | `string` | `null` | Specific CSS selector to extract only targeted elements from the page (e.g., `main .article`). |
-| **`js_code`** | `string` | `null` | Custom JavaScript code to execute on the page before extraction. *(Requires server env var `CRAWL4AI_MCP_ALLOW_JS_ENV=true`)* |
-
-## State Management
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| **`session_id`** | `string` | `null` | Persistent session identifier to keep cookies and browser state across multiple requests (great for authenticated sites). |
-
-## Debugging
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| **`verbose`** | `boolean` | `true` | Enable verbose logging output on the server side. |
-| **`output_file`**| `string` | `null` | Custom path to the output Markdown file. If not provided, it generates a unique name in the `crawl_results` folder. |
+| Resource URI | MIME Type | Content |
+|--------------|-----------|---------|
+| `crawl://results` | `application/json` | JSON list of saved results (URI, name, size, modified date, source URL), newest first |
+| `crawl://results/{+path}` | `text/markdown` | Full Markdown content of a saved result inside `CRAWL4AI_RESULTS_DIR` |
+| `ui://crawl4ai/crawl-card.html` | `text/html;profile=mcp-app` | Single-file HTML bundle for inline `crawl` / `crawl_page` cards |
+| `ui://crawl4ai/explorer.html` | `text/html;profile=mcp-app` | Single-file HTML bundle for Crawl4AI Explorer |
+| `ui://crawl4ai/file-viewer.html` | `text/html;profile=mcp-app` | Single-file HTML bundle for the `.crawlmd` / `.crawl.md` file viewer |
 
 ---
 
-### Example AI Request (Internal representation)
+## `crawl` Parameters
 
-When Claude or Cline uses this tool, it sends a JSON payload similar to this:
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| **`url`** | `string` | *(Required)* | Public `http(s)` URL to start from. Bare domains like `example.com` are normalized to `https://example.com`. |
+| **`max_depth`** | `integer` | `2` | Link depth to follow (`0`–`5`): `0` = start page only, `1` = start page + its links, etc. |
+| **`max_pages`** | `integer` | `50` | Maximum number of successful pages to collect (`1`–`500`). |
+| **`include_external`** | `boolean` | `false` | Also follow links pointing to other domains. |
+| **`include_patterns`** | `string[]` | `null` | Only follow URLs matching at least one glob pattern (e.g. `["/docs/*", "*/api/*"]`). |
+| **`exclude_patterns`** | `string[]` | `null` | Skip URLs matching any glob pattern (e.g. `["/blog/*", "*.pdf"]`); takes precedence over `include_patterns`. |
+| **`return_content`** | `boolean` | `true` | Include extracted Markdown directly in the tool response. |
+| **`max_content_chars`** | `integer` | `50000` | Maximum content characters returned in the response (`1,000`–`500,000`); the saved file always holds everything. |
+| **`output_file`** | `string` | auto | Markdown filename stored inside `CRAWL4AI_RESULTS_DIR` (default `~/.crawl4ai_mcp_llm/results`). `.md` is appended automatically. |
+| **`overwrite`** | `boolean` | `false` | Allow replacing an existing `output_file`. |
+| **`css_selector`** | `string` | `null` | Extract only elements matching this CSS selector (e.g. `main`, `article`). |
+| **`wait_for_selector`** | `string` | `null` | CSS selector to wait for before extraction (pinned to `css:` unless `CRAWL4AI_MCP_ALLOW_JS=true`). |
+| **`magic`** | `boolean` | `false` | Enable Crawl4AI magic mode (anti-bot heuristics). |
+| **`js_code`** | `string` | `null` | Custom JavaScript to run before extraction *(requires `CRAWL4AI_MCP_ALLOW_JS=true`)*. |
+| **`session_id`** | `string` | `null` | Reuse browser cookies and page state across calls with the same ID. |
+| **`delay_before_return_html`** | `number` | `null` | Seconds (`0`–`60`) to wait before capturing HTML on heavy JS pages. |
+
+## `crawl_page` Parameters
+
+Accepts `url` *(required)*, `css_selector`, `wait_for_selector`, `magic`, `session_id`, `delay_before_return_html`, and `max_content_chars`. Follows no links and writes no file to disk.
+
+## `open_crawl_explorer` Parameters
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| **`selected_result`** | `string` | `null` | Optional relative filename of a saved result to open immediately. |
+| **`initial_url`** | `string` | `null` | Optional URL to pre-fill in the New Crawl tab. |
+
+---
+
+### Example Tool Call (`crawl`)
 
 ```json
 {
-  "url": "https://example.com/dashboard",
-  "magic": true,
-  "wait_for_selector": ".dashboard-loaded",
-  "session_id": "auth-session-xyz123"
+  "url": "https://docs.example.com/",
+  "max_depth": 2,
+  "max_pages": 30,
+  "include_patterns": ["/docs/**"],
+  "exclude_patterns": ["/docs/legacy/*", "*.pdf"],
+  "css_selector": "main",
+  "magic": true
 }
 ```

@@ -1,32 +1,49 @@
 ---
 title: Features
-description: Discover the core capabilities of CRAWL4AI_MCP
+description: Core capabilities, URL filtering, streaming, sessions, and interactive MCP Apps
 ---
 
 # Features
 
-CRAWL4AI_MCP comes packed with advanced features tailored for LLMs and AI Assistants.
+Crawl4AI MCP is built specifically for LLM workflows and modern MCP clients.
 
-- **Native MCP Integration:** Works seamlessly with Claude Desktop, Cline, and any MCP-compatible AI assistant.
-- **LLM-Optimized Markdown:** Returns scraped content directly in structured Markdown.
-- **Link Surfacing:** Automatically extracts and surfaces internal and external links for continuous AI navigation.
-- **Deep Crawling:** Website crawling with configurable depth.
-- **Analytics:** Detailed crawl result statistics.
-- **Error Handling:** Robust error and not found page handling.
+## Core Capabilities
+
+- **Single-Page & Multi-Page Modes**: use `crawl_page` for fast, disk-free reads of a single page, or `crawl` for BFS multi-page site crawls saved as structured Markdown.
+- **LLM-Optimized Markdown**: cleans UI artifacts, formats metadata with UTC timestamps, and wraps external content in `<untrusted-web-content>` delimiters.
+- **Live Streaming & Progress**: pages are streamed and flushed to disk as they arrive, emitting MCP progress notifications per page and preserving partial results on timeout or cancellation.
+- **Saved Results as MCP Resources**: saved files are exposed via `crawl://results` (JSON listing, newest first, with mtime-cached metadata) and `crawl://results/{path}` (full Markdown), so clients without filesystem access can still read untruncated results.
+- **Link Surfacing & Skipped Diagnostics**: extracts deduplicated internal and external links and reports skipped pages (404, 403, network errors) with exact reasons.
+
+## Interactive MCP Apps
+
+On supporting hosts such as **Google Antigravity**, Crawl4AI MCP ships three self-contained UIs directly inside the Python package:
+
+- **Inline Crawl Cards** on `crawl` and `crawl_page`
+- **Crawl4AI Explorer** (`aux_pane` side panel & `global` full-page view) with 200/page pagination, full-text search, per-page TOC, crawl launcher, and session manager
+- **Custom File Viewer** for `.crawlmd` / `.crawl.md` exports
+
+See the dedicated [MCP Apps guide](./mcp-apps) for screenshots and architecture details.
 
 ## Advanced Scraping Capabilities
 
+### URL Glob Filtering (`include_patterns` / `exclude_patterns`)
+Target specific documentation subtrees and skip noisy sections during deep crawls without ReDoS risk. `exclude_patterns` always takes precedence over `include_patterns`, while the starting URL is always preserved:
+
+```json
+{
+  "url": "https://docs.example.com/",
+  "max_depth": 2,
+  "include_patterns": ["/docs/**", "*/api/*"],
+  "exclude_patterns": ["/docs/legacy/*", "*.pdf"]
+}
+```
+
+### Shared Browser & Persistent Sessions
+One Playwright Chromium instance is shared across tool calls via the MCP server lifespan and closed cleanly on shutdown. Pass `session_id` to reuse cookies and page state across calls, close sessions explicitly with `close_session`, or let idle sessions expire automatically after `CRAWL4AI_MCP_SESSION_TTL`.
+
 ### Magic Mode
-Bypass anti-bots (like Cloudflare) and simulate real browser behavior seamlessly using Playwright.
+Crawl4AI heuristics that simulate a real browser and help with some anti-bot protections (not a guaranteed bypass).
 
-### Targeted Extraction
-Fetch only what you need using specific CSS selectors.
-
-### Custom JavaScript
-Execute custom code before extraction (such as clicks, scrolls, or form fills).
-
-### Persistent Sessions
-Keep cookies and state across requests for authenticated sites.
-
-### SPA Support
-Wait for dynamic CSS selectors or set explicit pre-extraction delays, perfect for React/Vue/Angular apps.
+### Targeted Extraction & SPA Support
+Combine `css_selector` (e.g., `main`, `article`), `wait_for_selector`, `delay_before_return_html`, and opt-in `js_code` (`CRAWL4AI_MCP_ALLOW_JS=true`) to capture dynamic React, Vue, Next.js, or Mintlify sites cleanly.
