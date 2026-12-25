@@ -1,18 +1,19 @@
 ---
 title: Introduction
-description: Welcome to the Crawl4AI MCP documentation (v0.3.0)
+description: Welcome to the Crawl4AI MCP documentation (v0.3.1)
 ---
 
 # Crawl4AI MCP
 
 ![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.13-blue)
-![Version](https://img.shields.io/badge/PyPI-0.3.0-orange)
+![Version](https://img.shields.io/badge/PyPI-0.3.1-orange)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 A powerful web crawling MCP (**Model Context Protocol**) server built on [Crawl4AI](https://github.com/unclecode/crawl4ai). It lets AI assistants read single pages or crawl entire sites, filter URLs with glob patterns, surface links, save structured Markdown as MCP resources, and render **interactive MCP Apps** directly inside Google Antigravity.
 
-## Highlights in v0.3.0
+## Highlights in v0.3.1
 
+- **Up-to-date dependency stack**: all locked Python dependencies upgraded to their latest releases (crawl4ai 0.9.7, mcp 2.4.1, playwright 1.66.1, tokenizers 1.0.1) with the full local verification suite green (ruff, mypy strict, 158 tests, `pip-audit` clean).
 - **Interactive MCP Apps (SEP-1865 / Antigravity)**: inline crawl cards on `crawl` and `crawl_page`, a side-panel & full-page **Crawl4AI Explorer** (`open_crawl_explorer` with pagination, full-text search, and per-page TOC), and a custom `.crawlmd` / `.crawl.md` **File Viewer** (`view_crawl_file`) — pre-bundled in the wheel with zero Node.js dependency.
 - **URL Glob Filtering**: target or exclude paths during deep crawls with `include_patterns` and `exclude_patterns`.
 - **Fast Single-Page Reads & Saved Resources**: `crawl_page` for instant single-page extraction, plus `crawl://results` and `crawl://results/{path}` MCP resources.
