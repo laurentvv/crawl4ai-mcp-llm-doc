@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { useEffect, useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 
 // Premium Spotlight Card Component
 const SpotlightCard = ({ children, className = "" }: { children: React.ReactNode, className?: string }) => {
@@ -66,9 +66,6 @@ const NetworkIcon = () => (
 );
 
 export default function HomePage() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
   return (
     <main className="min-h-screen bg-[#050505] text-neutral-300 font-sans selection:bg-orange-900 selection:text-orange-50 relative overflow-hidden">
       
@@ -298,7 +295,7 @@ export default function HomePage() {
             </Link>
           </div>
           <div className="bg-[#0A0A0A] p-6 rounded-xl border border-white/[0.08] font-mono text-sm">
-            <div className="text-neutral-500 mb-2">// mcp_config.json / claude_desktop_config.json</div>
+            <div className="text-neutral-500 mb-2">{'// mcp_config.json / claude_desktop_config.json'}</div>
             <pre className="text-neutral-300 overflow-x-auto">
 {`{
   "mcpServers": {
